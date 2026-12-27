@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>ChronoLedger — Jurnal &amp; Bagan Akun</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .split-coa {
+    display: grid;
+    grid-template-columns: 274px 1fr;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+  }
+  .coa-group {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 9px 13px 4px;
+    background: #fafaf9;
+    border-top: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    justify-content: space-between;
+  }
+  .coa-group:first-child { border-top: none; }
+  .coa-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 13px;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .coa-row.active {
+    background: var(--bg-subtle);
+    font-weight: 600;
+    box-shadow: inset 2px 0 0 var(--text-primary);
+  }
+  .coa-code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-right: 6px;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 0.7fr 1.1fr;
+    gap: 12px;
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--border-hairline);
+    background: #fcfcfb;
+  }
+  .balance-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 15px;
+    background: #fafaf9;
+    border-top: 1px solid var(--border-default);
+  }
+  .bal-stats {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font-size: 12px;
+  }
+  .bal-item span { color: var(--text-muted); margin-right: 6px; font-size: 11.5px; }
+  .bal-item strong { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">ChronoLedger</div>
+        <div class="brand-sub">LedgerForge v1.0</div>
+      </div>
+    </div>
+
+    <div class="org-switch">
+      <div>
+        <div class="org-title">PT Nusantara Makmur</div>
+        <div class="org-meta">IDR · Periode Des 2026</div>
+      </div>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+
+    <div class="nav-section">Buku Besar</div>
+    <a class="nav-item" href="01-dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Ringkasan &amp; Saldo
+    </a>
+    <a class="nav-item active" href="02-journal-composer.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+      Jurnal &amp; Bagan Akun
+    </a>
+    <a class="nav-item" href="04-reconciliation.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h14l-4-4M17 14H3l4 4"/></svg>
+      Rekonsiliasi Bank
+      <span class="nav-badge warn">4</span>
+    </a>
+
+    <div class="nav-section">Audit &amp; Keandalan</div>
+    <a class="nav-item" href="03-audit-verifier.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      Verifikasi .ledgerproof
+    </a>
+    <a class="nav-item" href="05-chaos-lab.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Chaos &amp; Concurrency Lab
+    </a>
+
+    <div class="nav-section">Laporan</div>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>
+      Neraca &amp; Laba Rugi
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="sync-line">
+        <span class="dot dot-ok"></span>
+        <span>SQLite OPFS · Tersinkron 14:22</span>
+      </div>
+      <div class="user-row">
+        <div class="avatar">AF</div>
+        <div>
+          <div class="user-name">Ahmad Ari Fauzi</div>
+          <div class="user-role">Akuntan Utama · ADMIN</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Jurnal Double-Entry &amp; Bagan Akun</h1>
+        <span class="page-crumb">Append-Only · Koreksi Reversal-Only</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge"><span class="dot dot-ok"></span>Tanpa Edit / Hapus</span>
+        <button class="btn">Impor CSV Jurnal</button>
+        <button class="btn btn-primary">+ Tambah Akun CoA</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="split-coa">
+        <!-- Chart of Accounts Tree -->
+        <section class="panel" style="display:flex;flex-direction:column;">
+          <div class="panel-header">
+            <h2 class="panel-title">Bagan Akun (CoA)</h2>
+            <span class="panel-sub">9 akun aktif</span>
+          </div>
+          <div style="padding:8px 11px;border-bottom:1px solid var(--border-hairline);">
+            <input class="input" style="width:100%;height:27px;" placeholder="Filter kode atau nama akun...">
+          </div>
+          <div style="flex:1;overflow:hidden;">
+            <div class="coa-group"><span>1000 · ASET</span><span class="num">Saldo (Rp)</span></div>
+            <div class="coa-row"><span><span class="coa-code">1010</span>Kas Operasional</span><span class="num">18.240.000</span></div>
+            <div class="coa-row active"><span><span class="coa-code">1120</span>Bank BCA Giro</span><span class="num">391.040.000</span></div>
+            <div class="coa-row"><span><span class="coa-code">1130</span>Bank Mandiri USD</span><span class="num">19.260.000</span></div>
+
+            <div class="coa-group"><span>2000 · LIABILITAS</span><span></span></div>
+            <div class="coa-row"><span><span class="coa-code">2100</span>Utang Usaha</span><span class="num">24.500.000</span></div>
+            <div class="coa-row"><span><span class="coa-code">2210</span>PPN Keluaran</span><span class="num">6.833.333</span></div>
+
+            <div class="coa-group"><span>3000 · EKUITAS</span><span></span></div>
+            <div class="coa-row"><span><span class="coa-code">3100</span>Modal Disetor</span><span class="num">250.000.000</span></div>
+
+            <div class="coa-group"><span>4000 · PENDAPATAN</span><span></span></div>
+            <div class="coa-row"><span><span class="coa-code">4100</span>Pendapatan Jasa</span><span class="num">231.916.667</span></div>
+
+            <div class="coa-group"><span>5000 · BEBAN</span><span></span></div>
+            <div class="coa-row"><span><span class="coa-code">5100</span>Beban Operasional</span><span class="num">52.450.000</span></div>
+            <div class="coa-row"><span><span class="coa-code">5120</span>Beban Honorarium</span><span class="num">32.000.000</span></div>
+            <div class="coa-row"><span><span class="coa-code">5210</span>Beban Admin Bank</span><span class="num">260.000</span></div>
+          </div>
+          <div style="padding:9px 13px;border-top:1px solid var(--border-default);background:#fafaf9;font-size:11px;color:var(--text-muted);display:flex;justify-content:space-between;">
+            <span>Σ Aset = Σ Liab + Σ Ekuitas</span>
+            <span class="ok-txt fw-600">Seimbang</span>
+          </div>
+        </section>
+
+        <!-- Right Column: Composer + Reversal History -->
+        <div class="right-stack">
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Catat Entri Jurnal Baru</h2>
+                <div class="panel-sub">Nominal disimpan dalam integer satuan terkecil (minor-unit BIGINT, ISO 4217)</div>
+              </div>
+              <span class="badge">Seq Berikutnya: <span class="mono" style="margin-left:3px;">#1429</span></span>
+            </div>
+
+            <div class="meta-grid">
+              <div>
+                <label class="field-label">Idempotency-Key (Otomatis / IETF)</label>
+                <input class="input mono" style="width:100%;" value="idem_20261225_9f2a8c41">
+              </div>
+              <div>
+                <label class="field-label">Nomor Referensi</label>
+                <input class="input mono" style="width:100%;" value="INV-2026-0892">
+              </div>
+              <div>
+                <label class="field-label">Mata Uang</label>
+                <select class="select" style="width:100%;">
+                  <option>IDR</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Tanggal Pembukuan</label>
+                <input class="input num" style="width:100%;" value="2026-12-25">
+              </div>
+            </div>
+
+            <div style="padding:10px 15px 12px;border-bottom:1px solid var(--border-hairline);">
+              <label class="field-label">Uraian Transaksi</label>
+              <input class="input" style="width:100%;" value="Penerimaan pelunasan jasa audit &amp; pemeliharaan sistem — PT Karya Mandiri">
+            </div>
+
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:36px;">#</th>
+                  <th style="width:260px;">Akun (Chart of Accounts)</th>
+                  <th>Catatan Baris</th>
+                  <th class="text-right" style="width:150px;">Debit (Rp)</th>
+                  <th class="text-right" style="width:150px;">Kredit (Rp)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono text-muted">1</td>
+                  <td><select class="select" style="width:100%;"><option>1120 — Bank BCA Giro</option></select></td>
+                  <td><input class="input" style="width:100%;" value="Dana masuk transfer RTGS"></td>
+                  <td class="text-right"><input class="input num text-right fw-500" style="width:100%;" value="18.500.000"></td>
+                  <td class="text-right"><input class="input num text-right text-muted" style="width:100%;" value="0"></td>
+                </tr>
+                <tr>
+                  <td class="mono text-muted">2</td>
+                  <td><select class="select" style="width:100%;"><option>4100 — Pendapatan Jasa</option></select></td>
+                  <td><input class="input" style="width:100%;" value="DPP jasa teknis Desember"></td>
+                  <td class="text-right"><input class="input num text-right text-muted" style="width:100%;" value="0"></td>
+                  <td class="text-right"><input class="input num text-right fw-500" style="width:100%;" value="16.666.667"></td>
+                </tr>
+                <tr>
+                  <td class="mono text-muted">3</td>
+                  <td><select class="select" style="width:100%;"><option>2210 — PPN Keluaran</option></select></td>
+                  <td><input class="input" style="width:100%;" value="PPN 11% faktur pajak"></td>
+                  <td class="text-right"><input class="input num text-right text-muted" style="width:100%;" value="0"></td>
+                  <td class="text-right"><input class="input num text-right fw-500" style="width:100%;" value="1.833.333"></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="padding:8px 15px;border-top:1px solid var(--border-hairline);">
+              <button class="btn btn-sm btn-subtle">+ Tambah Baris Posting</button>
+            </div>
+
+            <div class="balance-footer">
+              <div class="bal-stats">
+                <div class="bal-item"><span>Total Debit</span><strong>Rp 18.500.000</strong></div>
+                <div class="bal-item"><span>Total Kredit</span><strong>Rp 18.500.000</strong></div>
+                <div class="bal-item">
+                  <span>Selisih</span>
+                  <span class="badge badge-ok"><span class="dot dot-ok"></span>Rp 0 · Seimbang</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn">Simpan Draf Lokal</button>
+                <button class="btn btn-primary">Simpan &amp; Posting Jurnal</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Reversal-Only Audit Panel -->
+          <section class="panel" style="flex:1;display:flex;flex-direction:column;">
+            <div class="panel-header" style="padding:8px 15px;">
+              <div>
+                <h2 class="panel-title">Riwayat Jurnal &amp; Kebijakan Koreksi (Reversal-Only)</h2>
+                <div class="panel-sub">Entri Posted tidak menyediakan tombol Edit/Hapus; koreksi membuat baris balik baru yang terikat hash</div>
+              </div>
+              <span class="mono text-muted">prev_hash: 8a3f91...c1e4</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:62px;padding:6px 12px;">Seq</th>
+                  <th style="width:112px;padding:6px 10px;">Referensi</th>
+                  <th style="padding:6px 10px;">Uraian Singkat</th>
+                  <th class="text-right" style="width:116px;padding:6px 10px;">Total (Rp)</th>
+                  <th style="width:112px;padding:6px 10px;">Relasi Audit</th>
+                  <th style="width:84px;padding:6px 8px;">Status</th>
+                  <th class="text-right" style="width:128px;padding:6px 12px;">Aksi Koreksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono fw-500" style="padding:6.5px 12px;">#1428</td>
+                  <td class="mono" style="padding:6.5px 10px;">INV-2026-0891</td>
+                  <td style="padding:6.5px 10px;white-space:nowrap;">Termin jasa integrasi sistem PT Sinar</td>
+                  <td class="text-right num fw-500" style="padding:6.5px 10px;">18.500.000</td>
+                  <td class="mono text-muted" style="padding:6.5px 10px;">—</td>
+                  <td style="padding:6.5px 8px;"><span class="badge badge-ok">Posted</span></td>
+                  <td class="text-right" style="padding:6.5px 12px;"><button class="btn btn-sm">Buat Jurnal Balik</button></td>
+                </tr>
+                <tr>
+                  <td class="mono fw-500" style="padding:6.5px 12px;">#1427</td>
+                  <td class="mono" style="padding:6.5px 10px;">PAY-2026-0318</td>
+                  <td style="padding:6.5px 10px;white-space:nowrap;">Sewa server cloud &amp; domain tahunan</td>
+                  <td class="text-right num fw-500" style="padding:6.5px 10px;">4.250.000</td>
+                  <td class="mono text-muted" style="padding:6.5px 10px;">—</td>
+                  <td style="padding:6.5px 8px;"><span class="badge badge-ok">Posted</span></td>
+                  <td class="text-right" style="padding:6.5px 12px;"><button class="btn btn-sm">Buat Jurnal Balik</button></td>
+                </tr>
+                <tr>
+                  <td class="mono fw-500" style="padding:6.5px 12px;">#1426</td>
+                  <td class="mono" style="padding:6.5px 10px;">REV-2026-1425</td>
+                  <td style="padding:6.5px 10px;white-space:nowrap;">Pembalikan otomatis duplikasi #1425</td>
+                  <td class="text-right num fw-500" style="padding:6.5px 10px;">2.500.000</td>
+                  <td class="mono warn-txt" style="padding:6.5px 10px;">reverses #1425</td>
+                  <td style="padding:6.5px 8px;"><span class="badge badge-warn">Reversal</span></td>
+                  <td class="text-right text-muted" style="padding:6.5px 12px;font-size:11px;">Final</td>
+                </tr>
+                <tr>
+                  <td class="mono fw-500" style="padding:6.5px 12px;">#1425</td>
+                  <td class="mono" style="padding:6.5px 10px;">INV-2026-0889</td>
+                  <td style="padding:6.5px 10px;white-space:nowrap;">Langganan UMKM (duplikat dibatalkan)</td>
+                  <td class="text-right num text-muted" style="padding:6.5px 10px;">2.500.000</td>
+                  <td class="mono text-muted" style="padding:6.5px 10px;">rev. by #1426</td>
+                  <td style="padding:6.5px 8px;"><span class="badge">Reversed</span></td>
+                  <td class="text-right text-muted" style="padding:6.5px 12px;font-size:11px;">Terkunci</td>
+                </tr>
+                <tr>
+                  <td class="mono fw-500" style="padding:6.5px 12px;">#1424</td>
+                  <td class="mono" style="padding:6.5px 10px;">USD-2026-0114</td>
+                  <td style="padding:6.5px 10px;white-space:nowrap;">Lisensi ekspor USD 1.200 (kurs 16.050)</td>
+                  <td class="text-right num fw-500" style="padding:6.5px 10px;">19.260.000</td>
+                  <td class="mono text-muted" style="padding:6.5px 10px;">—</td>
+                  <td style="padding:6.5px 8px;"><span class="badge badge-ok">Posted</span></td>
+                  <td class="text-right" style="padding:6.5px 12px;"><button class="btn btn-sm">Buat Jurnal Balik</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

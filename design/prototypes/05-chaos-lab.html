@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>ChronoLedger — Chaos &amp; Concurrency Lab</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .chaos-grid {
+    display: grid;
+    grid-template-columns: 306px 1fr;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+  }
+  .control-block {
+    margin-bottom: 14px;
+  }
+  .control-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .control-val {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+  .range-track {
+    width: 100%;
+    height: 4px;
+    background: #e4e4e0;
+    border-radius: 99px;
+    position: relative;
+  }
+  .range-fill {
+    height: 100%;
+    background: #18181b;
+    border-radius: 99px;
+  }
+  .range-thumb {
+    width: 12px;
+    height: 12px;
+    border-radius: 99px;
+    background: #ffffff;
+    border: 2px solid #18181b;
+    position: absolute;
+    top: -4px;
+    transform: translateX(-50%);
+  }
+  .sse-log {
+    font-family: var(--font-mono);
+    font-size: 11.2px;
+    line-height: 1.62;
+    padding: 10px 14px;
+    background: #fafaf9;
+    border-top: 1px solid var(--border-hairline);
+    color: var(--text-secondary);
+    flex: 1;
+    overflow: hidden;
+  }
+  .log-row {
+    display: grid;
+    grid-template-columns: 78px 104px 128px 1fr 70px;
+    gap: 8px;
+    padding: 2px 0;
+    border-bottom: 1px dashed #ecece8;
+  }
+  .log-row:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">ChronoLedger</div>
+        <div class="brand-sub">LedgerForge v1.0</div>
+      </div>
+    </div>
+
+    <div class="org-switch">
+      <div>
+        <div class="org-title">PT Nusantara Makmur</div>
+        <div class="org-meta">Sandbox · Isolasi Uji</div>
+      </div>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+
+    <div class="nav-section">Buku Besar</div>
+    <a class="nav-item" href="01-dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Ringkasan &amp; Saldo
+    </a>
+    <a class="nav-item" href="02-journal-composer.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+      Jurnal &amp; Bagan Akun
+    </a>
+    <a class="nav-item" href="04-reconciliation.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h14l-4-4M17 14H3l4 4"/></svg>
+      Rekonsiliasi Bank
+      <span class="nav-badge warn">4</span>
+    </a>
+
+    <div class="nav-section">Audit &amp; Keandalan</div>
+    <a class="nav-item" href="03-audit-verifier.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      Verifikasi .ledgerproof
+    </a>
+    <a class="nav-item active" href="05-chaos-lab.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Chaos &amp; Concurrency Lab
+    </a>
+
+    <div class="nav-section">Laporan</div>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>
+      Neraca &amp; Laba Rugi
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="sync-line">
+        <span class="dot dot-ok"></span>
+        <span>Go 1.24 · PG16 · Valkey 8</span>
+      </div>
+      <div class="user-row">
+        <div class="avatar">AF</div>
+        <div>
+          <div class="user-name">Ahmad Ari Fauzi</div>
+          <div class="user-role">Akuntan Utama · ADMIN</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Chaos &amp; Concurrency Lab</h1>
+        <span class="page-crumb">Pengujian Lokal Terisolasi · Run #run_20261225_07</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge badge-ok"><span class="dot dot-ok"></span>Selesai · Semua Invarian Lulus</span>
+        <button class="btn">Ekspor Laporan JSON</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="chaos-grid">
+        <!-- Left Config Panel -->
+        <section class="panel" style="display:flex;flex-direction:column;">
+          <div class="panel-header">
+            <h2 class="panel-title">Konfigurasi Simulasi</h2>
+            <span class="panel-sub">Sandbox DB</span>
+          </div>
+          <div class="panel-body" style="flex:1;display:flex;flex-direction:column;">
+            <div class="control-block">
+              <div class="control-head"><span>Worker Paralel (Goroutine)</span><span class="control-val">250</span></div>
+              <div class="range-track"><div class="range-fill" style="width:50%;"></div><div class="range-thumb" style="left:50%;"></div></div>
+            </div>
+            <div class="control-block">
+              <div class="control-head"><span>Duplicate Webhook Burst</span><span class="control-val">40%</span></div>
+              <div class="range-track"><div class="range-fill" style="width:40%;"></div><div class="range-thumb" style="left:40%;"></div></div>
+            </div>
+            <div class="control-block">
+              <div class="control-head"><span>Injeksi Timeout Downstream</span><span class="control-val">15%</span></div>
+              <div class="range-track"><div class="range-fill" style="width:15%;"></div><div class="range-thumb" style="left:15%;"></div></div>
+            </div>
+
+            <div style="border-top:1px solid var(--border-hairline);padding-top:12px;margin-top:4px;">
+              <label class="field-label">Akun Uji &amp; Saldo Awal</label>
+              <input class="input" style="width:100%;margin-bottom:9px;" value="9010 — Dompet Uji (Rp 10.000.000)">
+              <label class="field-label">Nominal per Penarikan</label>
+              <input class="input num" style="width:100%;margin-bottom:9px;" value="Rp 100.000 (maks. 100× sukses)">
+              <label class="field-label">Skenario Aktif</label>
+              <select class="select" style="width:100%;margin-bottom:14px;">
+                <option>Double-Spend + Duplicate + Saga</option>
+              </select>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%;justify-content:center;margin-bottom:8px;">Jalankan Ulang Simulasi</button>
+            <button class="btn" style="width:100%;justify-content:center;margin-bottom:14px;">Simulasi Tamper 1-Byte DB</button>
+
+            <div style="margin-top:auto;padding:10px 11px;background:#fafaf9;border:1px solid var(--border-default);border-radius:var(--r-sm);font-size:11.2px;color:var(--text-secondary);line-height:1.45;">
+              Seluruh pengujian dijalankan pada skema sandbox <span class="mono">tenant_chaos_lab</span> sehingga tidak memengaruhi buku besar utama. RAM container aktif: <strong class="num" style="color:var(--text-primary);">1,18 GB</strong> (Dell Latitude 7390).
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Telemetry & Log Panel -->
+        <div style="display:flex;flex-direction:column;gap:14px;min-height:0;">
+          <section class="metric-strip">
+            <div class="metric-cell">
+              <div class="metric-label"><span>Balance Drift</span><span class="dot dot-ok"></span></div>
+              <div class="metric-value ok-txt">Rp 0</div>
+              <div class="metric-foot">Saldo akhir = Rp 0 (tepat)</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label"><span>SQL Deadlock (40P01)</span><span class="dot dot-ok"></span></div>
+              <div class="metric-value">0</div>
+              <div class="metric-foot">Ordered lock <span class="mono">acct_id ASC</span></div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">Double-Spend Diblokir</div>
+              <div class="metric-value">150 / 150</div>
+              <div class="metric-foot">100 lolos · 100 replay · 50 ditolak</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-label">Latensi (p50 / p99)</div>
+              <div class="metric-value">6,2 / 28,4 ms</div>
+              <div class="metric-foot">Rata-rata 418 tx/detik lokal</div>
+            </div>
+          </section>
+
+          <!-- Minimalist Throughput Chart -->
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Throughput &amp; Latensi Real-Time (SSE Stream)</h2>
+                <div class="panel-sub">250 goroutine konkuren selama jendela ledakan 10 detik (tx/detik)</div>
+              </div>
+              <div style="display:flex;gap:14px;font-size:11.5px;color:var(--text-secondary);">
+                <span><i style="display:inline-block;width:14px;height:2px;background:#18181b;vertical-align:middle;margin-right:5px;"></i>Throughput (tx/s)</span>
+                <span><i style="display:inline-block;width:14px;height:0;border-top:1.5px dashed #71717a;vertical-align:middle;margin-right:5px;"></i>p99 Latency (ms)</span>
+              </div>
+            </div>
+            <div style="padding:10px 14px 6px;">
+              <svg width="100%" height="186" viewBox="0 0 760 186" preserveAspectRatio="none">
+                <line x1="40" y1="18" x2="744" y2="18" stroke="#ecece8" stroke-width="1"/>
+                <line x1="40" y1="56" x2="744" y2="56" stroke="#ecece8" stroke-width="1"/>
+                <line x1="40" y1="94" x2="744" y2="94" stroke="#ecece8" stroke-width="1"/>
+                <line x1="40" y1="132" x2="744" y2="132" stroke="#ecece8" stroke-width="1"/>
+                <line x1="40" y1="158" x2="744" y2="158" stroke="#d4d4ce" stroke-width="1"/>
+                <text x="32" y="22" text-anchor="end" font-size="10.5" fill="#71717a">500</text>
+                <text x="32" y="60" text-anchor="end" font-size="10.5" fill="#71717a">375</text>
+                <text x="32" y="98" text-anchor="end" font-size="10.5" fill="#71717a">250</text>
+                <text x="32" y="136" text-anchor="end" font-size="10.5" fill="#71717a">125</text>
+                <text x="32" y="161" text-anchor="end" font-size="10.5" fill="#71717a">0</text>
+                <!-- Subtle fill -->
+                <polygon points="44,158 44,150 96,74 150,42 204,48 258,36 312,44 366,40 420,52 474,41 528,46 582,42 636,56 690,118 740,152 740,158" fill="#f4f4f2"/>
+                <!-- Latency dashed -->
+                <polyline fill="none" stroke="#71717a" stroke-width="1.5" stroke-dasharray="4,3"
+                  points="44,152 96,132 150,124 204,128 258,118 312,126 366,122 420,112 474,124 528,128 582,126 636,134 690,146 740,152"/>
+                <!-- Throughput solid -->
+                <polyline fill="none" stroke="#18181b" stroke-width="2"
+                  points="44,150 96,74 150,42 204,48 258,36 312,44 366,40 420,52 474,41 528,46 582,42 636,56 690,118 740,152"/>
+                <text x="44" y="176" font-size="10.5" fill="#71717a">0s</text>
+                <text x="184" y="176" text-anchor="middle" font-size="10.5" fill="#71717a">2s</text>
+                <text x="324" y="176" text-anchor="middle" font-size="10.5" fill="#71717a">4s</text>
+                <text x="464" y="176" text-anchor="middle" font-size="10.5" fill="#71717a">6s</text>
+                <text x="604" y="176" text-anchor="middle" font-size="10.5" fill="#71717a">8s</text>
+                <text x="740" y="176" text-anchor="end" font-size="10.5" fill="#71717a">10s</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- SSE Event Log Stream -->
+          <section class="panel" style="flex:1;display:flex;flex-direction:column;">
+            <div class="panel-header">
+              <h2 class="panel-title">Log Aliran Eksekusi (SSE Live Tail)</h2>
+              <span class="panel-sub">Menampilkan 10 peristiwa terbaru dari 250 permintaan</span>
+            </div>
+            <div class="sse-log">
+              <div class="log-row"><span>14:28:04.12</span><span class="ok-txt fw-600">201 CREATED</span><span>key:idem_0098</span><span>seq=#2098 · debit 100.000 · hash=41e2...88a1</span><span class="text-right">5,8 ms</span></div>
+              <div class="log-row"><span>14:28:04.13</span><span class="warn-txt fw-600">200 REPLAY</span><span>key:idem_0098</span><span>duplicate webhook terdeteksi · 0 debit ulang</span><span class="text-right">1,1 ms</span></div>
+              <div class="log-row"><span>14:28:04.15</span><span class="ok-txt fw-600">201 CREATED</span><span>key:idem_0099</span><span>seq=#2099 · debit 100.000 · hash=9c10...3f04</span><span class="text-right">6,4 ms</span></div>
+              <div class="log-row"><span>14:28:04.18</span><span class="ok-txt fw-600">201 CREATED</span><span>key:idem_0100</span><span>seq=#2100 · saldo akhir akun 9010 = Rp 0</span><span class="text-right">7,1 ms</span></div>
+              <div class="log-row"><span>14:28:04.19</span><span class="err-txt fw-600">422 REJECTED</span><span>key:idem_0101</span><span>insufficient_funds (double-spend dicegah)</span><span class="text-right">4,2 ms</span></div>
+              <div class="log-row"><span>14:28:04.21</span><span class="err-txt fw-600">409 CONFLICT</span><span>key:idem_0098</span><span>request_hash berbeda pada idempotency key sama</span><span class="text-right">1,4 ms</span></div>
+              <div class="log-row"><span>14:28:05.04</span><span class="warn-txt fw-600">DLQ_TIMEOUT</span><span>evt:obx_0047</span><span>webhook mitra 5xx (&gt;5x retry) → picu Saga</span><span class="text-right">16,0 s</span></div>
+              <div class="log-row"><span>14:28:05.09</span><span class="ok-txt fw-600">SAGA_REVERSE</span><span>rev_of:#2047</span><span>reversing entry #2101 diterbitkan (drift = 0)</span><span class="text-right">8,6 ms</span></div>
+              <div class="log-row"><span>14:28:06.12</span><span class="ok-txt fw-600">AUDIT_VERIFY</span><span>merkle:#413</span><span>10.000 entri diverifikasi Rust WASM: VALID</span><span class="text-right">42,0 ms</span></div>
+              <div class="log-row"><span>14:28:06.20</span><span class="fw-600" style="color:var(--text-primary);">RUN_COMPLETE</span><span>#run_20261225</span><span>status=PASS · drift=0 IDR · deadlocks=0</span><span class="text-right">—</span></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>ChronoLedger — Rekonsiliasi Bank</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .prog-track {
+    width: 100%;
+    height: 5px;
+    background: #ecece8;
+    border-radius: 99px;
+    overflow: hidden;
+    display: flex;
+    margin-top: 8px;
+  }
+  .prog-ok { width: 98.8%; background: #15803d; }
+  .prog-warn { width: 0.9%; background: #a16207; }
+  .prog-err { width: 0.3%; background: #b91c1c; }
+
+  .recon-split {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+  }
+  .adjust-card {
+    margin: 12px 14px 14px;
+    padding: 12px 14px;
+    background: #fafaf9;
+    border: 1px solid var(--border-default);
+    border-radius: var(--r-md);
+  }
+  .score-bar {
+    display: inline-block;
+    width: 44px;
+    height: 5px;
+    background: #e4e4e0;
+    border-radius: 99px;
+    overflow: hidden;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  .score-fill { height: 100%; background: #18181b; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">ChronoLedger</div>
+        <div class="brand-sub">LedgerForge v1.0</div>
+      </div>
+    </div>
+
+    <div class="org-switch">
+      <div>
+        <div class="org-title">PT Nusantara Makmur</div>
+        <div class="org-meta">IDR · Periode Des 2026</div>
+      </div>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+
+    <div class="nav-section">Buku Besar</div>
+    <a class="nav-item" href="01-dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Ringkasan &amp; Saldo
+    </a>
+    <a class="nav-item" href="02-journal-composer.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+      Jurnal &amp; Bagan Akun
+    </a>
+    <a class="nav-item active" href="04-reconciliation.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h14l-4-4M17 14H3l4 4"/></svg>
+      Rekonsiliasi Bank
+      <span class="nav-badge warn">4</span>
+    </a>
+
+    <div class="nav-section">Audit &amp; Keandalan</div>
+    <a class="nav-item" href="03-audit-verifier.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      Verifikasi .ledgerproof
+    </a>
+    <a class="nav-item" href="05-chaos-lab.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Chaos &amp; Concurrency Lab
+    </a>
+
+    <div class="nav-section">Laporan</div>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>
+      Neraca &amp; Laba Rugi
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="sync-line">
+        <span class="dot dot-ok"></span>
+        <span>SQLite OPFS · Tersinkron 14:22</span>
+      </div>
+      <div class="user-row">
+        <div class="avatar">AF</div>
+        <div>
+          <div class="user-name">Ahmad Ari Fauzi</div>
+          <div class="user-role">Akuntan Utama · ADMIN</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Rekonsiliasi Mutasi Bank</h1>
+        <span class="page-crumb">Batch: bca-giro-des2026.csv</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn">Unggah CSV / JSON Baru</button>
+        <button class="btn btn-primary">Jalankan Pencocokan Ulang</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Summary Panel with Thin Progress Bar & Tabs -->
+      <section class="panel">
+        <div class="panel-body" style="padding-bottom:11px;">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;">
+            <div>
+              <span class="fw-600" style="font-size:13.5px;">bca-giro-des2026.csv</span>
+              <span class="text-muted" style="margin-left:8px;font-size:12px;">Akun 1120 — Bank BCA Giro · 342 baris mutasi (1–25 Des 2026)</span>
+            </div>
+            <div style="display:flex;gap:16px;font-size:12px;">
+              <span><span class="dot dot-ok" style="margin-right:5px;"></span><strong class="num">338</strong> Cocok Otomatis (98,8%)</span>
+              <span><span class="dot dot-warn" style="margin-right:5px;"></span><strong class="num">3</strong> Selisih Fee</span>
+              <span><span class="dot dot-err" style="margin-right:5px;"></span><strong class="num">1</strong> Belum Tercatat</span>
+            </div>
+          </div>
+          <div class="prog-track">
+            <div class="prog-ok"></div>
+            <div class="prog-warn"></div>
+            <div class="prog-err"></div>
+          </div>
+        </div>
+        <div class="tabs">
+          <div class="tab">Semua Mutasi<span class="cnt">342</span></div>
+          <div class="tab active">Perlu Tinjauan<span class="cnt">4</span></div>
+          <div class="tab">Cocok Otomatis<span class="cnt">338</span></div>
+          <div class="tab">Disesuaikan<span class="cnt">12</span></div>
+        </div>
+      </section>
+
+      <!-- Split-Pane Workbench -->
+      <section class="recon-split">
+        <!-- Left Pane: Bank CSV Statement -->
+        <div class="panel" style="display:flex;flex-direction:column;">
+          <div class="panel-header">
+            <h2 class="panel-title">Mutasi Rekening Bank (CSV Settlement)</h2>
+            <span class="panel-sub">Klik baris untuk melihat kandidat</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:68px;">Tanggal</th>
+                <th style="width:108px;">Kode / Ref</th>
+                <th>Deskripsi Bank</th>
+                <th class="text-right" style="width:118px;">Nominal (Rp)</th>
+                <th style="width:86px;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="selected">
+                <td class="num text-sec">21 Des</td>
+                <td class="mono fw-500">PG-FEE-0882</td>
+                <td>Potongan biaya admin settlement batch #44</td>
+                <td class="text-right num err-txt fw-500">-12.500</td>
+                <td><span class="badge badge-warn">Selisih Fee</span></td>
+              </tr>
+              <tr>
+                <td class="num text-sec">19 Des</td>
+                <td class="mono">PG-FEE-0874</td>
+                <td>Biaya MDR transaksi QRIS minggu ke-3</td>
+                <td class="text-right num err-txt">-28.400</td>
+                <td><span class="badge badge-warn">Selisih Fee</span></td>
+              </tr>
+              <tr>
+                <td class="num text-sec">17 Des</td>
+                <td class="mono">TRSF-992104</td>
+                <td>Kredit masuk tanpa nomor invoice pengirim</td>
+                <td class="text-right num ok-txt">+450.000</td>
+                <td><span class="badge badge-err">Belum Ada</span></td>
+              </tr>
+              <tr>
+                <td class="num text-sec">14 Des</td>
+                <td class="mono">PG-FEE-0861</td>
+                <td>Biaya transfer kliring BI-FAST antarbank</td>
+                <td class="text-right num err-txt">-2.500</td>
+                <td><span class="badge badge-warn">Selisih Fee</span></td>
+              </tr>
+              <tr>
+                <td class="num text-sec">25 Des</td>
+                <td class="mono">INV-2026-0891</td>
+                <td>RTGS masuk PT Sinar Integrasi</td>
+                <td class="text-right num ok-txt">+18.500.000</td>
+                <td><span class="badge badge-ok">Cocok</span></td>
+              </tr>
+              <tr>
+                <td class="num text-sec">24 Des</td>
+                <td class="mono">PAY-2026-0318</td>
+                <td>Autodebet hosting &amp; infrastruktur cloud</td>
+                <td class="text-right num">-4.250.000</td>
+                <td><span class="badge badge-ok">Cocok</span></td>
+              </tr>
+              <tr>
+                <td class="num text-sec">20 Des</td>
+                <td class="mono">SAL-2026-1201</td>
+                <td>Payroll batch tim teknis Desember</td>
+                <td class="text-right num">-32.000.000</td>
+                <td><span class="badge badge-ok">Cocok</span></td>
+              </tr>
+              <tr>
+                <td class="num text-sec">12 Des</td>
+                <td class="mono">INV-2026-0854</td>
+                <td>Transfer masuk CV Mitra Sejahtera</td>
+                <td class="text-right num ok-txt">+9.750.000</td>
+                <td><span class="badge badge-ok">Cocok</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Right Pane: Matched Ledger Candidates & 1-Click Adjustment -->
+        <div class="panel" style="display:flex;flex-direction:column;">
+          <div class="panel-header">
+            <h2 class="panel-title">Kandidat Buku Besar Internal (Fuzzy Match)</h2>
+            <span class="mono text-muted">Ref: PG-FEE-0882</span>
+          </div>
+
+          <div style="padding:12px 14px 4px;font-size:11.5px;color:var(--text-muted);">
+            Mutasi dipilih: <strong style="color:var(--text-primary);">21 Des · Potongan admin settlement (-Rp 12.500)</strong>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:60px;">Seq</th>
+                <th style="width:106px;">Referensi</th>
+                <th>Uraian Entri</th>
+                <th class="text-right" style="width:108px;">Nominal</th>
+                <th style="width:94px;">Skor Cocok</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="selected">
+                <td class="mono fw-500">#1419</td>
+                <td class="mono">INV-2026-0882</td>
+                <td>Settlement payment gateway batch #44</td>
+                <td class="text-right num fw-500">2.500.000</td>
+                <td class="num"><span class="score-bar"><span class="score-fill" style="width:94%;"></span></span>94%</td>
+              </tr>
+              <tr>
+                <td class="mono text-muted">#1418</td>
+                <td class="mono text-sec">INV-2026-0881</td>
+                <td>Pembayaran langganan bulanan klien</td>
+                <td class="text-right num text-sec">1.200.000</td>
+                <td class="num text-muted"><span class="score-bar"><span class="score-fill" style="width:41%;background:#a1a1aa;"></span></span>41%</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="adjust-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:12.5px;">Usulan Jurnal Penyesuaian Biaya Bank</strong>
+              <span class="badge">Otomatis · Append-Only</span>
+            </div>
+            <div style="font-size:11.8px;color:var(--text-secondary);margin-bottom:10px;">
+              Mencatat selisih potongan gateway sebesar <strong class="num" style="color:var(--text-primary);">Rp 12.500</strong> sebagai beban operasional tanpa mengubah nilai bruto entri <span class="mono">#1419</span>.
+            </div>
+            <table class="data-table" style="border:1px solid var(--border-default);background:var(--bg-surface);margin-bottom:12px;">
+              <thead>
+                <tr>
+                  <th>Akun</th>
+                  <th class="text-right" style="width:110px;">Debit</th>
+                  <th class="text-right" style="width:110px;">Kredit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="mono text-muted">5210</span> Beban Admin Bank</td>
+                  <td class="text-right num fw-500">12.500</td>
+                  <td class="text-right num text-muted">0</td>
+                </tr>
+                <tr>
+                  <td><span class="mono text-muted">1120</span> Bank BCA Giro</td>
+                  <td class="text-right num text-muted">0</td>
+                  <td class="text-right num fw-500">12.500</td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="mono text-muted" style="font-size:11px;">idempotency: recon_fee_0882</span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-sm">Tandai Abaikan</button>
+                <button class="btn btn-sm btn-primary">Posting Penyesuaian</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:auto;padding:10px 14px;border-top:1px solid var(--border-hairline);display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--text-muted);">
+            <span>Toleransi tanggal fuzzy: ±2 hari · Toleransi fee: 1%</span>
+            <button class="btn btn-sm">Ekspor Laporan Rekonsiliasi</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

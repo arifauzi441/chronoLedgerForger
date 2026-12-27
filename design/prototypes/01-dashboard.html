@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>ChronoLedger — Dashboard Buku Besar</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .grid-dash {
+    display: grid;
+    grid-template-columns: 1.62fr 1fr;
+    gap: 14px;
+  }
+  .chart-wrap {
+    padding: 12px 14px 8px;
+  }
+  .chart-legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+  .legend-line {
+    width: 16px;
+    height: 2px;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 5px;
+  }
+  .status-box {
+    margin-top: 10px;
+    padding: 9px 11px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-default);
+    border-radius: var(--r-sm);
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">ChronoLedger</div>
+        <div class="brand-sub">LedgerForge v1.0</div>
+      </div>
+    </div>
+
+    <div class="org-switch">
+      <div>
+        <div class="org-title">PT Nusantara Makmur</div>
+        <div class="org-meta">IDR · Periode Des 2026</div>
+      </div>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+
+    <div class="nav-section">Buku Besar</div>
+    <a class="nav-item active" href="01-dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Ringkasan &amp; Saldo
+    </a>
+    <a class="nav-item" href="02-journal-composer.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+      Jurnal &amp; Bagan Akun
+    </a>
+    <a class="nav-item" href="04-reconciliation.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h14l-4-4M17 14H3l4 4"/></svg>
+      Rekonsiliasi Bank
+      <span class="nav-badge warn">4</span>
+    </a>
+
+    <div class="nav-section">Audit &amp; Keandalan</div>
+    <a class="nav-item" href="03-audit-verifier.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      Verifikasi .ledgerproof
+    </a>
+    <a class="nav-item" href="05-chaos-lab.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Chaos &amp; Concurrency Lab
+    </a>
+
+    <div class="nav-section">Laporan</div>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>
+      Neraca &amp; Laba Rugi
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="sync-line">
+        <span class="dot dot-ok"></span>
+        <span>SQLite OPFS · Tersinkron 14:22</span>
+      </div>
+      <div class="user-row">
+        <div class="avatar">AF</div>
+        <div>
+          <div class="user-name">Ahmad Ari Fauzi</div>
+          <div class="user-role">Akuntan Utama · ADMIN</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Ringkasan Buku Besar</h1>
+        <span class="page-crumb">1–25 Desember 2026</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Desember 2026
+        </button>
+        <button class="btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Ekspor .ledgerproof
+        </button>
+        <a href="02-journal-composer.html" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Entri Jurnal Baru
+        </a>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- 4-Column Metric Strip (Unified Panel) -->
+      <section class="metric-strip">
+        <div class="metric-cell">
+          <div class="metric-label">Saldo Kas &amp; Bank (Gabungan)</div>
+          <div class="metric-value">Rp 428.540.000</div>
+          <div class="metric-foot">BCA Giro + Kas + Mandiri USD eq.</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Arus Kas Bersih (Des 2026)</div>
+          <div class="metric-value ok-txt">+Rp 64.210.000</div>
+          <div class="metric-foot">Masuk Rp 148,9 jt · Keluar Rp 84,7 jt</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">
+            <span>Integritas Rantai Hash</span>
+            <span class="dot dot-ok"></span>
+          </div>
+          <div class="metric-value">1.428 / 1.428</div>
+          <div class="metric-foot">Seluruh entri SHA-256 valid (utuh)</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Balance Drift (Debit − Kredit)</div>
+          <div class="metric-value">Rp 0</div>
+          <div class="metric-foot">Invarian ΣD = ΣC terjaga di SQL &amp; Go</div>
+        </div>
+      </section>
+
+      <!-- Middle Grid: Chart + Merkle Status -->
+      <section class="grid-dash">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Pergerakan Arus Kas Harian</h2>
+              <div class="panel-sub">Total penerimaan vs pengeluaran tercatat (dalam juta Rupiah)</div>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-line" style="background:#18181b;"></i>Kas Masuk</span>
+              <span><i class="legend-line" style="background:#9ca3af;border-top:1.5px dashed #71717a;height:0;"></i>Kas Keluar</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg width="100%" height="205" viewBox="0 0 680 205" preserveAspectRatio="none">
+              <!-- Horizontal gridlines -->
+              <line x1="42" y1="20" x2="664" y2="20" stroke="#ecece8" stroke-width="1"/>
+              <line x1="42" y1="62" x2="664" y2="62" stroke="#ecece8" stroke-width="1"/>
+              <line x1="42" y1="104" x2="664" y2="104" stroke="#ecece8" stroke-width="1"/>
+              <line x1="42" y1="146" x2="664" y2="146" stroke="#ecece8" stroke-width="1"/>
+              <line x1="42" y1="176" x2="664" y2="176" stroke="#d4d4ce" stroke-width="1"/>
+              <!-- Y-axis labels -->
+              <text x="34" y="24" text-anchor="end" font-size="10.5" fill="#71717a" font-family="Segoe UI, sans-serif">200</text>
+              <text x="34" y="66" text-anchor="end" font-size="10.5" fill="#71717a" font-family="Segoe UI, sans-serif">150</text>
+              <text x="34" y="108" text-anchor="end" font-size="10.5" fill="#71717a" font-family="Segoe UI, sans-serif">100</text>
+              <text x="34" y="150" text-anchor="end" font-size="10.5" fill="#71717a" font-family="Segoe UI, sans-serif">50</text>
+              <text x="34" y="179" text-anchor="end" font-size="10.5" fill="#71717a" font-family="Segoe UI, sans-serif">0</text>
+              <!-- Subtle area fill under inflow -->
+              <polygon points="48,176 48,136 104,126 160,130 216,108 272,115 328,92 384,96 440,78 496,82 552,65 608,68 658,52 658,176" fill="#f4f4f2"/>
+              <!-- Outflow dashed line -->
+              <polyline fill="none" stroke="#71717a" stroke-width="1.6" stroke-dasharray="4,3"
+                points="48,158 104,154 160,148 216,152 272,138 328,144 384,132 440,136 496,125 552,130 608,120 658,116"/>
+              <!-- Inflow solid charcoal line -->
+              <polyline fill="none" stroke="#18181b" stroke-width="2"
+                points="48,136 104,126 160,130 216,108 272,115 328,92 384,96 440,78 496,82 552,65 608,68 658,52"/>
+              <!-- End point markers -->
+              <circle cx="658" cy="52" r="3.2" fill="#18181b"/>
+              <circle cx="658" cy="116" r="2.8" fill="#71717a"/>
+              <!-- X-axis labels -->
+              <text x="48" y="194" text-anchor="middle" font-size="10.5" fill="#71717a" font-family="Segoe UI, sans-serif">1 Des</text>
+              <text x="160" y="194" text-anchor="middle" font-size="10.5" fill="#71717a" font-family="Segoe UI, sans-serif">5 Des</text>
+              <text x="272" y="194" text-anchor="middle" font-size="10.5" fill="#71717a" font-family="Segoe UI, sans-serif">10 Des</text>
+              <text x="384" y="194" text-anchor="middle" font-size="10.5" fill="#71717a" font-family="Segoe UI, sans-serif">15 Des</text>
+              <text x="496" y="194" text-anchor="middle" font-size="10.5" fill="#71717a" font-family="Segoe UI, sans-serif">20 Des</text>
+              <text x="652" y="194" text-anchor="end" font-size="10.5" fill="#71717a" font-family="Segoe UI, sans-serif">25 Des</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Checkpoint Audit &amp; Sinkronisasi</h2>
+            <span class="badge badge-ok"><span class="dot dot-ok"></span>Terverifikasi</span>
+          </div>
+          <div class="panel-body" style="padding-top:8px;">
+            <div class="kv-row"><span class="kv-k">Nomor Checkpoint</span><span class="kv-v mono">#412 (Seq 1–1.428)</span></div>
+            <div class="kv-row"><span class="kv-k">Merkle Root (SHA-256)</span><span class="kv-v mono">a94a8fe5...3210abcd</span></div>
+            <div class="kv-row"><span class="kv-k">Kunci Penandatangan</span><span class="kv-v mono">Ed25519 · k-2026-01</span></div>
+            <div class="kv-row"><span class="kv-k">Mode Penyimpanan</span><span class="kv-v">PostgreSQL 16 + OPFS</span></div>
+            <div class="kv-row"><span class="kv-k">Antrean Outbox / DLQ</span><span class="kv-v ok-txt">0 pending · 0 gagal</span></div>
+            <div class="kv-row"><span class="kv-k">Rekonsiliasi Bank</span><span class="kv-v warn-txt">4 item perlu tinjauan</span></div>
+            <div class="status-box">
+              Kebijakan imutabilitas aktif melalui SQL trigger (<span class="mono">BEFORE UPDATE OR DELETE</span>).
+              Setiap koreksi hanya diizinkan memakai jurnal balik baru (<span class="mono">reversing_entry</span>).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Immutable Journal Entries Table -->
+      <section class="panel" style="flex:1;display:flex;flex-direction:column;">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Entri Jurnal Terbaru (Append-Only)</h2>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="input" style="width:210px;height:27px;" placeholder="Cari referensi, akun, atau seq...">
+            <a href="02-journal-composer.html" class="btn btn-sm">Lihat Semua</a>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:70px;">Seq</th>
+              <th style="width:88px;">Tanggal</th>
+              <th style="width:118px;">Referensi</th>
+              <th>Keterangan Transaksi</th>
+              <th style="width:170px;">Pasangan Akun (D / K)</th>
+              <th class="text-right" style="width:130px;">Nominal</th>
+              <th style="width:112px;">Hash (SHA-256)</th>
+              <th style="width:94px;">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono fw-500">#1428</td>
+              <td class="num text-sec">25 Des 26</td>
+              <td class="mono">INV-2026-0891</td>
+              <td>Pembayaran termin jasa integrasi sistem (Klien PT Sinar)</td>
+              <td class="text-sec">1120 / 4100</td>
+              <td class="text-right num fw-500">Rp 18.500.000</td>
+              <td class="mono text-muted">8a3f91...c1e4</td>
+              <td><span class="badge badge-ok">Posted</span></td>
+            </tr>
+            <tr>
+              <td class="mono fw-500">#1427</td>
+              <td class="num text-sec">24 Des 26</td>
+              <td class="mono">PAY-2026-0318</td>
+              <td>Sewa server cloud &amp; domain tahunan operasional</td>
+              <td class="text-sec">5100 / 1120</td>
+              <td class="text-right num fw-500">Rp 4.250.000</td>
+              <td class="mono text-muted">d92b40...4e19</td>
+              <td><span class="badge badge-ok">Posted</span></td>
+            </tr>
+            <tr>
+              <td class="mono fw-500">#1426</td>
+              <td class="num text-sec">24 Des 26</td>
+              <td class="mono">REV-2026-1425</td>
+              <td>Jurnal balik otomatis atas duplikasi tagihan #1425</td>
+              <td class="text-sec">4100 / 1120</td>
+              <td class="text-right num fw-500">Rp 2.500.000</td>
+              <td class="mono text-muted">4c7108...9a2b</td>
+              <td><span class="badge badge-warn">Reversal</span></td>
+            </tr>
+            <tr>
+              <td class="mono fw-500">#1425</td>
+              <td class="num text-sec">23 Des 26</td>
+              <td class="mono">INV-2026-0889</td>
+              <td>Pelunasan langganan paket UMKM (dibatalkan via #1426)</td>
+              <td class="text-sec">1120 / 4100</td>
+              <td class="text-right num text-muted">Rp 2.500.000</td>
+              <td class="mono text-muted">0e55a2...7d31</td>
+              <td><span class="badge">Reversed</span></td>
+            </tr>
+            <tr>
+              <td class="mono fw-500">#1424</td>
+              <td class="num text-sec">22 Des 26</td>
+              <td class="mono">USD-2026-0114</td>
+              <td>Penerimaan lisensi ekspor (USD 1.200 · kurs 16.050)</td>
+              <td class="text-sec">1130 / 4100</td>
+              <td class="text-right num fw-500">USD 1.200,00</td>
+              <td class="mono text-muted">71bc19...f04a</td>
+              <td><span class="badge badge-ok">Posted</span></td>
+            </tr>
+            <tr>
+              <td class="mono fw-500">#1423</td>
+              <td class="num text-sec">21 Des 26</td>
+              <td class="mono">PG-FEE-0882</td>
+              <td>Biaya admin settlement payment gateway batch #44</td>
+              <td class="text-sec">5210 / 1120</td>
+              <td class="text-right num fw-500">Rp 12.500</td>
+              <td class="mono text-muted">9a21f4...8b12</td>
+              <td><span class="badge badge-ok">Posted</span></td>
+            </tr>
+            <tr>
+              <td class="mono fw-500">#1422</td>
+              <td class="num text-sec">20 Des 26</td>
+              <td class="mono">SAL-2026-1201</td>
+              <td>Pembayaran honorarium tim teknis periode Desember</td>
+              <td class="text-sec">5120 / 1120</td>
+              <td class="text-right num fw-500">Rp 32.000.000</td>
+              <td class="mono text-muted">3f08d6...2c7e</td>
+              <td><span class="badge badge-ok">Posted</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

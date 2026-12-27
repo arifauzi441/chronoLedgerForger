@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>ChronoLedger — Verifikasi .ledgerproof</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  .bundle-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 15px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--r-md);
+  }
+  .audit-grid {
+    display: grid;
+    grid-template-columns: 1.38fr 1fr;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+  }
+  .merkle-tree {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 12px 10px;
+  }
+  .m-node {
+    width: 100%;
+    max-width: 310px;
+    padding: 8px 11px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    font-size: 11.5px;
+  }
+  .m-node.err {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err-text);
+  }
+  .m-node.ok {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+  }
+  .m-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+  .m-label { font-size: 10.5px; font-weight: 600; display: flex; justify-content: space-between; }
+  .m-hash { font-family: var(--font-mono); font-size: 10.8px; margin-top: 2px; color: inherit; opacity: 0.9; }
+  .m-connector {
+    width: 1px;
+    height: 14px;
+    background: var(--border-strong);
+  }
+  .chain-seq {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 15px;
+    background: #fafaf9;
+    border-top: 1px solid var(--border-hairline);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .seq-pill {
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+  }
+  .seq-pill.bad {
+    background: var(--err-bg);
+    border-color: var(--err-border);
+    color: var(--err-text);
+    font-weight: 600;
+  }
+  .seq-pill.good {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">ChronoLedger</div>
+        <div class="brand-sub">LedgerForge v1.0</div>
+      </div>
+    </div>
+
+    <div class="org-switch">
+      <div>
+        <div class="org-title">PT Nusantara Makmur</div>
+        <div class="org-meta">IDR · Periode Des 2026</div>
+      </div>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="1.8"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+
+    <div class="nav-section">Buku Besar</div>
+    <a class="nav-item" href="01-dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Ringkasan &amp; Saldo
+    </a>
+    <a class="nav-item" href="02-journal-composer.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+      Jurnal &amp; Bagan Akun
+    </a>
+    <a class="nav-item" href="04-reconciliation.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h14l-4-4M17 14H3l4 4"/></svg>
+      Rekonsiliasi Bank
+      <span class="nav-badge warn">4</span>
+    </a>
+
+    <div class="nav-section">Audit &amp; Keandalan</div>
+    <a class="nav-item active" href="03-audit-verifier.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      Verifikasi .ledgerproof
+    </a>
+    <a class="nav-item" href="05-chaos-lab.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Chaos &amp; Concurrency Lab
+    </a>
+
+    <div class="nav-section">Laporan</div>
+    <a class="nav-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>
+      Neraca &amp; Laba Rugi
+    </a>
+
+    <div class="sidebar-footer">
+      <div class="sync-line">
+        <span class="dot dot-ok"></span>
+        <span>Rust WASM · 100% Lokal (Offline)</span>
+      </div>
+      <div class="user-row">
+        <div class="avatar">AF</div>
+        <div>
+          <div class="user-name">Ahmad Ari Fauzi</div>
+          <div class="user-role">Auditor Independen</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Verifikasi Bukti Kriptografis</h1>
+        <span class="page-crumb">Mode Luring · Rust WebAssembly Engine</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn">Unggah .ledgerproof Lain</button>
+        <button class="btn btn-primary">Ekspor Laporan Insiden (PDF)</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Active Proof Bundle Info -->
+      <div class="bundle-bar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:32px;height:32px;border:1px solid var(--border-strong);border-radius:5px;display:flex;align-items:center;justify-content:center;background:var(--bg-subtle);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#18181b" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div>
+            <div class="mono fw-600" style="font-size:12.5px;">audit-pt-nusantara-des2026.ledgerproof</div>
+            <div style="font-size:11.5px;color:var(--text-muted);">1,42 MB · 1.428 entri (Seq #1–#1.428) · Diverifikasi di Web Worker dalam <strong class="num" style="color:var(--text-primary);">42 ms</strong> tanpa koneksi server</div>
+          </div>
+        </div>
+        <span class="badge badge-err"><span class="dot dot-err"></span>Perubahan 1-Byte Terdeteksi</span>
+      </div>
+
+      <!-- 3-Column Check Summary -->
+      <section class="metric-strip cols-3">
+        <div class="metric-cell">
+          <div class="metric-label"><span>Tanda Tangan Ed25519</span><span class="dot dot-err"></span></div>
+          <div class="metric-value err-txt">Tidak Valid</div>
+          <div class="metric-foot">Merkle Root hasil hitung ulang berbeda dari tanda tangan</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label"><span>Rantai Hash SHA-256</span><span class="dot dot-err"></span></div>
+          <div class="metric-value">Putus di Seq #104</div>
+          <div class="metric-foot">Seq #1–#103 valid · Seq #104–#1.428 terdampak kaskade</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label"><span>Invarian Double-Entry</span><span class="dot dot-ok"></span></div>
+          <div class="metric-value ok-txt">Seimbang (ΣD = ΣC)</div>
+          <div class="metric-foot">Nominal diubah serempak pada kedua sisi (tetap terdeteksi hash)</div>
+        </div>
+      </section>
+
+      <!-- Main Split: Git-Style Diff + Merkle Proof Path -->
+      <section class="audit-grid">
+        <div class="panel" style="display:flex;flex-direction:column;">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Inspektor Perbedaan Integritas — Entri Seq #104</h2>
+              <div class="panel-sub">Perbandingan JSON kanonis RFC 8785 pada bukti bertanda tangan terhadap basis data saat ini</div>
+            </div>
+            <span class="mono text-muted">ID: 01941e...88b2</span>
+          </div>
+
+          <div class="diff-line diff-head">
+            <div>Field / Atribut</div>
+            <div>Bukti Bertanda Tangan (.ledgerproof)</div>
+            <div>Data Aktual Basis Data (Dihitung Ulang)</div>
+          </div>
+          <div class="diff-line">
+            <div class="diff-key">seq_no</div>
+            <div class="diff-same">104</div>
+            <div class="diff-same" style="border-right:none;">104</div>
+          </div>
+          <div class="diff-line">
+            <div class="diff-key">prev_hash</div>
+            <div class="diff-same">5b9d12e4...a014f7c8</div>
+            <div class="diff-same" style="border-right:none;">5b9d12e4...a014f7c8</div>
+          </div>
+          <div class="diff-line">
+            <div class="diff-key">posted_at</div>
+            <div class="diff-same">2026-12-08T09:14:22Z</div>
+            <div class="diff-same" style="border-right:none;">2026-12-08T09:14:22Z</div>
+          </div>
+          <div class="diff-line">
+            <div class="diff-key">posting[0].acct</div>
+            <div class="diff-same">1010 (Kas Operasional · DEBIT)</div>
+            <div class="diff-same" style="border-right:none;">1010 (Kas Operasional · DEBIT)</div>
+          </div>
+          <div class="diff-line">
+            <div class="diff-key" style="font-weight:600;color:#991b1b;">amount_minor</div>
+            <div class="diff-add" style="border-right:1px solid var(--border-hairline);">- 10000000  (Rp 100.000)</div>
+            <div class="diff-del" style="border-right:none;">+ 99900000  (Rp 999.000)</div>
+          </div>
+          <div class="diff-line">
+            <div class="diff-key" style="font-weight:600;color:#991b1b;">entry_hash</div>
+            <div class="diff-add" style="border-right:1px solid var(--border-hairline);">7f4a2c88...9c1e04b1</div>
+            <div class="diff-del" style="border-right:none;">e29d18aa...0b4a91f3</div>
+          </div>
+
+          <div style="padding:11px 15px;font-size:11.8px;color:var(--text-secondary);line-height:1.45;">
+            <strong style="color:var(--text-primary);">Analisis Deterministik:</strong>
+            Perubahan nilai <span class="mono">amount_minor</span> dari <span class="mono">10000000</span> menjadi
+            <span class="mono">99900000</span> mengubah keluaran hash <span class="mono">H₁₀₄</span>, mematahkan rantai
+            <span class="mono">prev_hash</span> pada seluruh entri berikutnya, serta menggagalkan verifikasi tanda tangan
+            Ed25519 atas Merkle Root <span class="mono">#412</span>.
+          </div>
+
+          <div class="chain-seq" style="margin-top:auto;">
+            <span class="text-muted" style="font-family:var(--font-sans);margin-right:4px;">Rantai:</span>
+            <span class="seq-pill good">#102 OK</span>
+            <span>→</span>
+            <span class="seq-pill good">#103 OK</span>
+            <span>→</span>
+            <span class="seq-pill bad">#104 MISMATCH</span>
+            <span>→</span>
+            <span class="seq-pill bad">#105 KASKADE</span>
+            <span>→</span>
+            <span class="seq-pill bad">#106..#1428</span>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex;flex-direction:column;">
+          <div class="panel-header">
+            <h2 class="panel-title">Jalur Verifikasi Merkle Tree (O(log n))</h2>
+            <span class="panel-sub">Depth: 11 level</span>
+          </div>
+          <div class="merkle-tree">
+            <div class="m-node err">
+              <div class="m-label"><span>Merkle Root (R' ≠ R_signed)</span><span>FAIL</span></div>
+              <div class="m-hash">Signed: a94a8fe5ccb1...3210abcd</div>
+              <div class="m-hash">Actual: 44d8f21099e7...881c02fe</div>
+            </div>
+            <div class="m-connector"></div>
+            <div class="m-node err" style="max-width:290px;">
+              <div class="m-label"><span>Node Internal H₁₀₄..₁₀₅</span><span>MISMATCH</span></div>
+              <div class="m-hash">SHA-256(L₁₀₄' || L₁₀₅) = 91ac4f...d10e</div>
+            </div>
+            <div class="m-connector"></div>
+            <div class="m-row-2">
+              <div class="m-node err">
+                <div class="m-label"><span>Leaf L₁₀₄</span><span>Diubah</span></div>
+                <div class="m-hash">e29d18...0b4a</div>
+              </div>
+              <div class="m-node ok">
+                <div class="m-label"><span>Sibling L₁₀₅</span><span>Utuh</span></div>
+                <div class="m-hash">3a80c1...67f9</div>
+              </div>
+            </div>
+          </div>
+          <div style="padding:10px 15px 12px;border-top:1px solid var(--border-hairline);margin-top:auto;">
+            <div class="kv-row"><span class="kv-k">Algoritma Kanonisasi</span><span class="kv-v mono">RFC 8785 (JCS)</span></div>
+            <div class="kv-row"><span class="kv-k">Public Key ID</span><span class="kv-v mono">k-2026-01 (Ed25519)</span></div>
+            <div class="kv-row"><span class="kv-k">Fingerprint Kunci</span><span class="kv-v mono">3d4017c3...9a81e205</span></div>
+            <div class="kv-row"><span class="kv-k">Engine Verifikator</span><span class="kv-v mono">ledger-wasm v1.0.0</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

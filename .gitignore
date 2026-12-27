@@ -1,0 +1,79 @@
+# Environment & Secrets (NEVER COMMIT)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+
+# Go
+bin/
+dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.out
+cov.out
+vendor/
+
+# Rust & WASM
+target/
+crates/*/target/
+crates/*/pkg/
+*.wasm
+!apps/web-pwa/public/wasm/.gitkeep
+
+# Node.js / Next.js / pnpm
+node_modules/
+.next/
+out/
+.turbo/
+.pnpm-store/
+*.tsbuildinfo
+playwright-report/
+test-results/
+.lighthouseci/
+
+# Local Databases, Docker Volumes & Caches
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+deploy/volumes/
+data/pgdata/
+data/valkey/
+
+# Python / AI Local Caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mcpdocs/
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# Logs & Temp
+*.log
+tmp/
+temp/
+
+# Generated Test Datasets (generate via script, do not commit large CSVs)
+tests/chaos/generated/
+*.ledgerproof.tmp
+
+# Keep local academic/private DOCX proposal out of public GitHub repo
+proposal/*.docx
